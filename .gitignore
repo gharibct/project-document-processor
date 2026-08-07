@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.Python
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Environment variables (contains secrets - never commit)
+.env
+
+# Generated output
+output/*.json
+
+# LLM request/response logs (generated at runtime)
+logs/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uncomment to keep confidential project input documents out of version control:
+# input/*/*
+# !input/*/README*.txt

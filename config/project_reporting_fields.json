@@ -1,0 +1,162 @@
+[
+  {
+    "field_key": "reporting_period",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "The reporting period this information applies to, e.g. 2026-07, 2026-Q2, 2026-W31",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "overall_status",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "Overall project health status, typically Red, Amber, or Green",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "schedule_status",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "Schedule health status for the reporting period",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "cost_status",
+    "section": "commercial",
+    "data_type": "string",
+    "description": "Cost/budget health status for the reporting period",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "scope_status",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "Scope health status for the reporting period",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "quality_status",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "Quality health status for the reporting period",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "current_completion_percentage",
+    "section": "measurement",
+    "data_type": "percentage",
+    "description": "Actual percentage of work completed as of the reporting period",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "planned_completion_percentage",
+    "section": "measurement",
+    "data_type": "percentage",
+    "description": "Planned/baseline percentage of work expected to be completed by the reporting period",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "achievements",
+    "section": "project_status",
+    "data_type": "array",
+    "description": "Key achievements or completed activities during the reporting period",
+    "multiple": true,
+    "allow_inference": true
+  },
+  {
+    "field_key": "planned_activities",
+    "section": "project_status",
+    "data_type": "array",
+    "description": "Activities planned for the next reporting period",
+    "multiple": true,
+    "allow_inference": true
+  },
+  {
+    "field_key": "delays",
+    "section": "schedule",
+    "data_type": "array",
+    "description": "Delays reported during the reporting period",
+    "multiple": true,
+    "allow_inference": true
+  },
+  {
+    "field_key": "risks",
+    "section": "raido_registers",
+    "data_type": "array",
+    "description": "Current project risks found in the documents",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "issues",
+    "section": "raido_registers",
+    "data_type": "array",
+    "description": "Current project issues found in the documents",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "dependencies",
+    "section": "raido_registers",
+    "data_type": "array",
+    "description": "Current project dependencies found in the documents",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "decisions",
+    "section": "governance",
+    "data_type": "array",
+    "description": "Decisions made during the reporting period",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "actions",
+    "section": "governance",
+    "data_type": "array",
+    "description": "Action items raised during the reporting period",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "milestone_updates",
+    "section": "schedule",
+    "data_type": "array",
+    "description": "Status updates on project milestones during the reporting period",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "resource_summary",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "Summary of resource/staffing status for the reporting period",
+    "multiple": false,
+    "allow_inference": true
+  },
+  {
+    "field_key": "customer_feedback",
+    "section": "project_status",
+    "data_type": "string",
+    "description": "Feedback received from the customer during the reporting period",
+    "multiple": false,
+    "allow_inference": true
+  },
+  {
+    "field_key": "management_attention_required",
+    "section": "project_status",
+    "data_type": "boolean",
+    "description": "Whether this reporting period requires senior management attention",
+    "multiple": false,
+    "allow_inference": true
+  }
+]

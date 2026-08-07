@@ -1,0 +1,167 @@
+FALCON CLOUD MIGRATION - PROJECT CHARTER AND STATUS REPORT
+Project Code: PRJ-001
+
+===================================================
+SECTION 1: PROJECT CHARTER
+===================================================
+
+Project Name: Falcon Cloud Migration
+Project Code: PRJ-001
+
+Project Description:
+This project covers the migration of Meridian Retail Group's on-premise
+order management and inventory systems to a cloud-hosted platform, with the
+goal of improving system uptime and reducing infrastructure costs.
+
+Project Manager: Priya Nair is the appointed Project Manager for this
+engagement and is responsible for day-to-day delivery.
+
+Sponsor: Rakesh Sharma, VP of IT Infrastructure, is the executive sponsor
+for this project.
+
+Business Unit: This project is owned by the IT Infrastructure business unit.
+
+Customer Name: The customer for this engagement is Meridian Retail Group.
+
+Planned Start Date: The approved planned start date for the project is
+1 February 2026.
+
+Planned End Date: The approved planned completion date for the project is
+15 December 2026.
+
+Project Objectives:
+- Migrate the order management system to the cloud without service downtime.
+- Reduce annual infrastructure hosting costs by at least 20 percent.
+- Improve system availability to 99.9 percent uptime.
+- Establish a disaster recovery site in a secondary region.
+
+Project Scope:
+In scope: migration of the order management system, the inventory
+management system, and associated reporting dashboards to the cloud
+platform. Out of scope: migration of the HR and payroll systems, which will
+remain on-premise for this phase.
+
+Contract Number: The contract number for this engagement is CNT-2026-0417.
+
+Contract Value: The total contract value is 850,000.
+
+Currency: All commercial values in this contract are in USD.
+
+Vendor Name: The vendor delivering this engagement is Nimbus Systems Pvt
+Ltd.
+
+Major Milestones:
+- Requirements sign-off: 15 March 2026.
+- Cloud environment provisioning complete: 30 April 2026.
+- Order management system go-live: 31 August 2026.
+- Inventory management system go-live: 15 November 2026.
+- Project closure: 15 December 2026.
+
+Assumptions:
+- The customer will provide dedicated business analysts for requirements
+  workshops.
+- Existing on-premise systems will remain available for parallel testing
+  until go-live.
+- Cloud provider credits already negotiated by the customer will cover the
+  first six months of hosting costs.
+
+Dependencies:
+- Availability of the customer's network team to configure VPN connectivity
+  to the new cloud environment.
+- Delivery of updated API documentation from the customer's legacy vendor.
+- Security sign-off from the customer's information security team before
+  go-live.
+
+Initial Risks:
+- Risk that legacy system documentation is incomplete, which could delay
+  the requirements phase.
+- Risk that the customer's network team has limited bandwidth to support
+  VPN configuration on schedule.
+- Risk of data quality issues being discovered during the inventory system
+  migration.
+
+===================================================
+SECTION 2: MONTHLY STATUS REPORT - JULY 2026
+===================================================
+
+Reporting Period: This status report covers the reporting period 2026-07.
+
+Overall Status: The overall project health for this reporting period is
+Amber.
+
+Schedule Status: The schedule status for this reporting period is Amber,
+due to a delay in VPN configuration.
+
+Cost Status: The cost status for this reporting period is Green. The
+project remains within the approved budget.
+
+Scope Status: The scope status for this reporting period is Green. No
+scope changes have been raised this period.
+
+Quality Status: The quality status for this reporting period is Green.
+
+Current Completion Percentage: As of this reporting period, the project is
+42 percent complete.
+
+Planned Completion Percentage: The baseline plan expected the project to be
+50 percent complete by this reporting period.
+
+Achievements this period:
+- Completed requirements sign-off for the order management system.
+- Provisioned the primary cloud environment.
+- Completed data mapping for the inventory management system.
+
+Planned Activities for next period:
+- Begin parallel testing of the order management system.
+- Complete VPN configuration with the customer's network team.
+- Start security review with the customer's information security team.
+
+Delays:
+- The VPN configuration with the customer's network team is delayed by two
+  weeks due to limited availability of the customer's network engineers.
+
+Risks (current, as of this reporting period):
+- Risk that the two-week VPN delay could push back the order management
+  system go-live date if not resolved by early August.
+- Risk that data quality issues found during inventory mapping may require
+  additional cleansing effort.
+
+Issues:
+- The customer's legacy vendor has not yet delivered the updated API
+  documentation that was expected last month.
+
+Dependencies (current, as of this reporting period):
+- Still waiting on the customer's network team to complete VPN
+  configuration.
+- Still waiting on updated API documentation from the customer's legacy
+  vendor.
+
+Decisions:
+- The steering committee decided to proceed with parallel testing using a
+  temporary VPN workaround while the permanent VPN configuration is
+  completed.
+
+Actions:
+- Priya Nair to escalate the VPN configuration delay to the customer's IT
+  director by 5 August 2026.
+- Nimbus Systems to follow up with the legacy vendor for the outstanding
+  API documentation by 3 August 2026.
+
+Milestone Updates:
+- Requirements sign-off milestone: completed on 15 March 2026, on schedule.
+- Cloud environment provisioning milestone: completed on 30 April 2026, on
+  schedule.
+- Order management system go-live milestone: at risk of slipping by up to
+  two weeks due to the VPN delay.
+
+Resource Summary: The project team is fully staffed this period, with no
+open positions. One cloud engineer will be added in August to support
+parallel testing.
+
+Customer Feedback: The customer's IT director expressed satisfaction with
+the progress on requirements sign-off but raised concern about the pace of
+the VPN configuration work.
+
+Management Attention Required: This reporting period does require senior
+management attention, specifically to help resolve the VPN configuration
+delay with the customer's network team.

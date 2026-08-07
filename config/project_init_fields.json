@@ -1,0 +1,154 @@
+[
+  {
+    "field_key": "project_name",
+    "section": "project_overview",
+    "data_type": "string",
+    "description": "Official name of the project",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "project_code",
+    "section": "project_overview",
+    "data_type": "string",
+    "description": "Internal project code or identifier used to reference this project",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "project_description",
+    "section": "project_overview",
+    "data_type": "string",
+    "description": "Short description summarizing what the project is about",
+    "multiple": false,
+    "allow_inference": true
+  },
+  {
+    "field_key": "project_manager",
+    "section": "project_overview",
+    "data_type": "string",
+    "description": "Name of the person responsible for managing the project",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "sponsor",
+    "section": "stakeholders",
+    "data_type": "string",
+    "description": "Name of the project sponsor or executive owner",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "business_unit",
+    "section": "project_overview",
+    "data_type": "string",
+    "description": "Business unit or department that owns the project",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "customer_name",
+    "section": "stakeholders",
+    "data_type": "string",
+    "description": "Name of the customer or client the project is delivered for",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "planned_start_date",
+    "section": "project_schedule",
+    "data_type": "date",
+    "description": "Approved or currently applicable planned start date",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "planned_end_date",
+    "section": "project_schedule",
+    "data_type": "date",
+    "description": "Approved or currently applicable planned completion date",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "project_objectives",
+    "section": "project_overview",
+    "data_type": "array",
+    "description": "Key objectives the project is intended to achieve",
+    "multiple": true,
+    "allow_inference": true
+  },
+  {
+    "field_key": "project_scope",
+    "section": "project_overview",
+    "data_type": "string",
+    "description": "Description of what is in scope (and optionally out of scope) for the project",
+    "multiple": false,
+    "allow_inference": true
+  },
+  {
+    "field_key": "contract_number",
+    "section": "commercial",
+    "data_type": "string",
+    "description": "Contract or purchase order number associated with the project",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "contract_value",
+    "section": "commercial",
+    "data_type": "number",
+    "description": "Total contract value",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "currency",
+    "section": "commercial",
+    "data_type": "string",
+    "description": "Currency of the contract value, e.g. USD, INR, EUR",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "vendor_name",
+    "section": "commercial",
+    "data_type": "string",
+    "description": "Name of the vendor or supplying organization",
+    "multiple": false,
+    "allow_inference": false
+  },
+  {
+    "field_key": "major_milestones",
+    "section": "project_schedule",
+    "data_type": "array",
+    "description": "Major project milestones with their planned dates",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "assumptions",
+    "section": "raido_registers",
+    "data_type": "array",
+    "description": "Assumptions made at project initiation",
+    "multiple": true,
+    "allow_inference": true
+  },
+  {
+    "field_key": "dependencies",
+    "section": "raido_registers",
+    "data_type": "array",
+    "description": "Known dependencies identified at project initiation",
+    "multiple": true,
+    "allow_inference": false
+  },
+  {
+    "field_key": "initial_risks",
+    "section": "raido_registers",
+    "data_type": "array",
+    "description": "Risks identified at project initiation",
+    "multiple": true,
+    "allow_inference": false
+  }
+]
