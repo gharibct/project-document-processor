@@ -16,6 +16,8 @@ class FieldConfig(BaseModel):
     description: str
     multiple: bool = False
     allow_inference: bool = False
+    aliases: list[str] = Field(default_factory=list)
+    retrieval_hints: list[str] = Field(default_factory=list)
 
 
 class ExtractedField(BaseModel):
@@ -41,6 +43,10 @@ class SourceRef(BaseModel):
     document_name: str
     page_number: int
     source_text: str
+    # Richer location label (e.g. "sheet 'Order', A5:C5" or "section 'Schedule'"),
+    # populated by the RAG pipeline where a single page number can't capture
+    # the source location. None for the legacy pipeline.
+    location: Optional[str] = None
 
 
 class AlternateValue(BaseModel):
@@ -61,6 +67,11 @@ class MergedField(BaseModel):
     selection_reason: str
     source: SourceRef
     alternate_values: list[AlternateValue] = Field(default_factory=list)
+    # Application-side confidence indicator (retrieval strength, source
+    # agreement, conflict/review status), kept separate from the raw model
+    # `confidence` above per spec section 43. None for the legacy pipeline,
+    # which does not compute this signal.
+    application_confidence: Optional[float] = None
 
 
 class UnprocessedDocument(BaseModel):

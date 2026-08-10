@@ -5,7 +5,9 @@
     "data_type": "string",
     "description": "The reporting period this information applies to, e.g. 2026-07, 2026-Q2, 2026-W31",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["reporting period", "period", "report month", "status period"],
+    "retrieval_hints": ["which period this status report covers"]
   },
   {
     "field_key": "overall_status",
@@ -13,7 +15,9 @@
     "data_type": "string",
     "description": "Overall project health status, typically Red, Amber, or Green",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["overall status", "overall health", "RAG status", "project health"],
+    "retrieval_hints": ["current overall project health rating"]
   },
   {
     "field_key": "schedule_status",
@@ -21,7 +25,9 @@
     "data_type": "string",
     "description": "Schedule health status for the reporting period",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["schedule status", "schedule health", "timeline status"],
+    "retrieval_hints": ["current schedule health rating"]
   },
   {
     "field_key": "cost_status",
@@ -29,7 +35,9 @@
     "data_type": "string",
     "description": "Cost/budget health status for the reporting period",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["cost status", "budget status", "cost health", "financial status"],
+    "retrieval_hints": ["current cost or budget health rating"]
   },
   {
     "field_key": "scope_status",
@@ -37,7 +45,9 @@
     "data_type": "string",
     "description": "Scope health status for the reporting period",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["scope status", "scope health"],
+    "retrieval_hints": ["current scope health rating"]
   },
   {
     "field_key": "quality_status",
@@ -45,7 +55,9 @@
     "data_type": "string",
     "description": "Quality health status for the reporting period",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["quality status", "quality health"],
+    "retrieval_hints": ["current quality health rating"]
   },
   {
     "field_key": "current_completion_percentage",
@@ -53,7 +65,9 @@
     "data_type": "percentage",
     "description": "Actual percentage of work completed as of the reporting period",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["current completion percentage", "percent complete", "progress", "actual completion"],
+    "retrieval_hints": ["actual percentage of work completed so far"]
   },
   {
     "field_key": "planned_completion_percentage",
@@ -61,7 +75,9 @@
     "data_type": "percentage",
     "description": "Planned/baseline percentage of work expected to be completed by the reporting period",
     "multiple": false,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["planned completion percentage", "baseline completion", "planned progress"],
+    "retrieval_hints": ["baseline or planned percentage complete for this period"]
   },
   {
     "field_key": "achievements",
@@ -69,7 +85,9 @@
     "data_type": "array",
     "description": "Key achievements or completed activities during the reporting period",
     "multiple": true,
-    "allow_inference": true
+    "allow_inference": true,
+    "aliases": ["achievements", "accomplishments", "completed activities", "highlights"],
+    "retrieval_hints": ["what was achieved or completed during this reporting period"]
   },
   {
     "field_key": "planned_activities",
@@ -77,7 +95,9 @@
     "data_type": "array",
     "description": "Activities planned for the next reporting period",
     "multiple": true,
-    "allow_inference": true
+    "allow_inference": true,
+    "aliases": ["planned activities", "next steps", "upcoming activities", "next period plan"],
+    "retrieval_hints": ["activities planned for the next reporting period"]
   },
   {
     "field_key": "delays",
@@ -85,7 +105,9 @@
     "data_type": "array",
     "description": "Delays reported during the reporting period",
     "multiple": true,
-    "allow_inference": true
+    "allow_inference": true,
+    "aliases": ["delays", "schedule slippage", "late items"],
+    "retrieval_hints": ["delays reported during this period", "schedule slippage"]
   },
   {
     "field_key": "risks",
@@ -93,7 +115,9 @@
     "data_type": "array",
     "description": "Current project risks found in the documents",
     "multiple": true,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["risks", "risk register", "project risks", "current risks"],
+    "retrieval_hints": ["current project risks and uncertainties", "potential delivery threats", "newly identified risks"]
   },
   {
     "field_key": "issues",
@@ -101,7 +125,9 @@
     "data_type": "array",
     "description": "Current project issues found in the documents",
     "multiple": true,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["issues", "issue log", "open issues", "problems"],
+    "retrieval_hints": ["current open project issues"]
   },
   {
     "field_key": "dependencies",
@@ -109,7 +135,9 @@
     "data_type": "array",
     "description": "Current project dependencies found in the documents",
     "multiple": true,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["dependencies", "current dependencies", "outstanding dependencies"],
+    "retrieval_hints": ["dependencies currently outstanding for the project"]
   },
   {
     "field_key": "decisions",
@@ -117,7 +145,9 @@
     "data_type": "array",
     "description": "Decisions made during the reporting period",
     "multiple": true,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["decisions", "decisions log", "steering committee decisions"],
+    "retrieval_hints": ["decisions made during this reporting period"]
   },
   {
     "field_key": "actions",
@@ -125,7 +155,9 @@
     "data_type": "array",
     "description": "Action items raised during the reporting period",
     "multiple": true,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["actions", "action items", "action log", "follow-ups"],
+    "retrieval_hints": ["action items raised during this reporting period"]
   },
   {
     "field_key": "milestone_updates",
@@ -133,7 +165,9 @@
     "data_type": "array",
     "description": "Status updates on project milestones during the reporting period",
     "multiple": true,
-    "allow_inference": false
+    "allow_inference": false,
+    "aliases": ["milestone updates", "milestone status", "milestone progress"],
+    "retrieval_hints": ["status of project milestones this period", "milestone changes"]
   },
   {
     "field_key": "resource_summary",
@@ -141,7 +175,9 @@
     "data_type": "string",
     "description": "Summary of resource/staffing status for the reporting period",
     "multiple": false,
-    "allow_inference": true
+    "allow_inference": true,
+    "aliases": ["resource summary", "staffing status", "team status"],
+    "retrieval_hints": ["staffing or resourcing status this period"]
   },
   {
     "field_key": "customer_feedback",
@@ -149,7 +185,9 @@
     "data_type": "string",
     "description": "Feedback received from the customer during the reporting period",
     "multiple": false,
-    "allow_inference": true
+    "allow_inference": true,
+    "aliases": ["customer feedback", "client feedback", "customer comments"],
+    "retrieval_hints": ["feedback received from the customer this period"]
   },
   {
     "field_key": "management_attention_required",
@@ -157,6 +195,8 @@
     "data_type": "boolean",
     "description": "Whether this reporting period requires senior management attention",
     "multiple": false,
-    "allow_inference": true
+    "allow_inference": true,
+    "aliases": ["management attention required", "escalation required", "needs escalation"],
+    "retrieval_hints": ["whether senior management attention or escalation is needed"]
   }
 ]

@@ -6,13 +6,21 @@ Example usage:
 
     python main.py --project-id PRJ-001 --processing-type project_reporting \
         --reporting-period 2026-07
+
+The extraction pipeline used is controlled by the EXTRACTION_PIPELINE
+environment variable: "legacy" (default, one LLM call per document chunk),
+"rag" (temporary in-memory RAG: chunk -> embed -> retrieve -> grouped
+extraction, see services/rag/), or "compare" (runs both and reports the
+differences).
 """
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import logging
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -28,15 +36,18 @@ from models.extraction_models import (
     Summary,
     UnprocessedDocument,
 )
+from services.document_reader import find_input_files, read_document
 from services.field_extractor import (
     LLMConfigError,
     LLMExtractionError,
+    build_async_client,
     build_client,
     extract_fields_from_chunk,
     get_model_name,
 )
-from services.document_reader import find_input_files, read_document
 from services.json_writer import build_output_path, write_output
+from services.rag.diagnostics.performance_logger import RunStats
+from services.rag.pipeline import run_rag_pipeline
 from services.result_merger import build_sections, merge_all_fields
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -45,6 +56,7 @@ INPUT_DIR = BASE_DIR / "input"
 OUTPUT_DIR = BASE_DIR / "output"
 
 VALID_PROCESSING_TYPES = {"project_init", "project_reporting"}
+VALID_PIPELINES = {"legacy", "rag", "compare"}
 
 logging.basicConfig(
     level=logging.INFO,
@@ -111,8 +123,10 @@ def process_documents(
     reporting_period: Optional[str],
     client,
     model: str,
-) -> tuple[list[str], list[UnprocessedDocument], list[ChunkExtractionResult]]:
-    """Read and extract every input document, continuing when an individual document fails."""
+) -> tuple[list[str], list[UnprocessedDocument], list[ChunkExtractionResult], int, float]:
+    """Read and extract every input document (legacy per-chunk pipeline), continuing
+    when an individual document fails. Returns (documents_processed,
+    unprocessed_documents, chunk_results, llm_call_count, llm_time_total)."""
 
     documents_processed: list[str] = []
     unprocessed_documents: list[UnprocessedDocument] = []
@@ -173,56 +187,24 @@ def process_documents(
     else:
         print("[TIMER] LLM extraction: 0 calls made")
 
-    return documents_processed, unprocessed_documents, chunk_results
+    return documents_processed, unprocessed_documents, chunk_results, llm_call_count, llm_time_total
 
 
-def main() -> int:
-    run_start = time.perf_counter()
-    load_dotenv()
-    args = parse_args()
+def run_legacy_pipeline(
+    project_id: str,
+    processing_type: str,
+    reporting_period: Optional[str],
+    field_configs: list[FieldConfig],
+    input_files: list[Path],
+) -> tuple[FinalOutput, int, float]:
+    """Run the legacy one-call-per-chunk pipeline. Returns (output, llm_call_count, llm_time_total)."""
 
-    project_id: str = args.project_id
-    processing_type: str = args.processing_type
-    reporting_period: Optional[str] = args.reporting_period
-
-    if processing_type not in VALID_PROCESSING_TYPES:
-        logger.error("Invalid processing type: %s", processing_type)
-        return 1
-
-    if processing_type == "project_reporting" and not reporting_period:
-        logger.error("--reporting-period is required when --processing-type is project_reporting")
-        return 1
-
-    t0 = time.perf_counter()
-    try:
-        field_configs = load_field_config(processing_type)
-    except ConfigurationError as exc:
-        logger.error(str(exc))
-        return 1
-    print(f"[TIMER] Load field config: {time.perf_counter() - t0:.2f}s")
-
-    project_input_dir = INPUT_DIR / project_id
-    if not project_input_dir.exists() or not project_input_dir.is_dir():
-        logger.error("Input folder not found: %s", project_input_dir)
-        return 1
-
-    t0 = time.perf_counter()
-    input_files = find_input_files(project_input_dir)
-    print(f"[TIMER] Find input files: {time.perf_counter() - t0:.2f}s")
-    if not input_files:
-        logger.error("No supported documents found in: %s", project_input_dir)
-        return 1
-
-    try:
-        client = build_client()
-        model = get_model_name()
-    except LLMConfigError as exc:
-        logger.error(str(exc))
-        return 1
+    client = build_client()
+    model = get_model_name()
 
     field_configs_dicts = [fc.model_dump() for fc in field_configs]
 
-    documents_processed, unprocessed_documents, chunk_results = process_documents(
+    documents_processed, unprocessed_documents, chunk_results, llm_call_count, llm_time_total = process_documents(
         input_files=input_files,
         field_configs_dicts=field_configs_dicts,
         processing_type=processing_type,
@@ -261,25 +243,179 @@ def main() -> int:
         fields=merged_fields,
     )
 
-    output_path = build_output_path(OUTPUT_DIR, project_id, processing_type, reporting_period)
-    t0 = time.perf_counter()
-    write_output(output, output_path)
-    print(f"[TIMER] Write output JSON: {time.perf_counter() - t0:.2f}s")
-    print(f"[TIMER] Total run time: {time.perf_counter() - run_start:.2f}s")
+    return output, llm_call_count, llm_time_total
 
+
+def run_rag_pipeline_sync(
+    project_id: str,
+    processing_type: str,
+    reporting_period: Optional[str],
+    field_configs: list[FieldConfig],
+    input_dir: Path,
+) -> tuple[FinalOutput, RunStats]:
+    """Synchronous wrapper around the async RAG pipeline (services/rag/pipeline.py)."""
+
+    async_client = build_async_client()
+    model = get_model_name()
+
+    return asyncio.run(
+        run_rag_pipeline(
+            project_id=project_id,
+            processing_type=processing_type,
+            reporting_period=reporting_period,
+            field_configs=field_configs,
+            input_dir=input_dir,
+            async_client=async_client,
+            model=model,
+        )
+    )
+
+
+def _suffixed_path(path: Path, suffix: str) -> Path:
+    return path.with_name(f"{path.stem}_{suffix}{path.suffix}")
+
+
+def print_comparison_report(
+    legacy_output: FinalOutput,
+    legacy_calls: int,
+    legacy_runtime: float,
+    rag_output: FinalOutput,
+    rag_calls: int,
+    rag_runtime: float,
+) -> None:
+    """Spec section 40: report legacy vs RAG differences without declaring a winner."""
+
+    legacy_fields = set(legacy_output.fields.keys())
+    rag_fields = set(rag_output.fields.keys())
+    common_fields = legacy_fields & rag_fields
+    differing_values = sum(
+        1
+        for key in common_fields
+        if legacy_output.fields[key].selected_value != rag_output.fields[key].selected_value
+    )
+
+    print()
+    print("=== Legacy vs RAG comparison ===")
+    print(f"Legacy calls: {legacy_calls} | RAG calls: {rag_calls}")
+    print(f"Legacy runtime: {legacy_runtime:.2f}s | RAG runtime: {rag_runtime:.2f}s")
+    print(f"Legacy fields found: {len(legacy_fields)} | RAG fields found: {len(rag_fields)}")
+    print(f"Fields only legacy found: {sorted(legacy_fields - rag_fields)}")
+    print(f"Fields only RAG found: {sorted(rag_fields - legacy_fields)}")
+    print(f"Differing values on fields found by both: {differing_values}")
+    print(
+        f"Legacy conflicts: {legacy_output.summary.conflict_count} | "
+        f"RAG conflicts: {rag_output.summary.conflict_count}"
+    )
+    print(
+        f"Legacy manual review: {legacy_output.summary.manual_review_count} | "
+        f"RAG manual review: {rag_output.summary.manual_review_count}"
+    )
+
+
+def _print_summary(project_id: str, processing_type: str, reporting_period: Optional[str], output: FinalOutput, output_path: Path) -> None:
     print()
     print(f"Project ID: {project_id}")
     print(f"Processing Type: {processing_type}")
     if processing_type == "project_reporting":
         print(f"Reporting Period: {reporting_period}")
-    print(f"Documents found: {len(input_files)}")
-    print(f"Documents processed: {len(documents_processed)}")
-    print(f"Documents failed: {len(unprocessed_documents)}")
-    print(f"Fields extracted: {len(merged_fields)}")
-    print(f"Conflicts found: {conflict_count}")
-    print(f"Manual review required: {manual_review_count}")
+    print(f"Documents processed: {len(output.documents_processed)}")
+    print(f"Documents failed: {len(output.unprocessed_documents)}")
+    print(f"Fields extracted: {len(output.fields)}")
+    print(f"Conflicts found: {output.summary.conflict_count}")
+    print(f"Manual review required: {output.summary.manual_review_count}")
     print(f"Output: {output_path}")
 
+
+def main() -> int:
+    run_start = time.perf_counter()
+    load_dotenv()
+    args = parse_args()
+
+    project_id: str = args.project_id
+    processing_type: str = args.processing_type
+    reporting_period: Optional[str] = args.reporting_period
+
+    if processing_type not in VALID_PROCESSING_TYPES:
+        logger.error("Invalid processing type: %s", processing_type)
+        return 1
+
+    if processing_type == "project_reporting" and not reporting_period:
+        logger.error("--reporting-period is required when --processing-type is project_reporting")
+        return 1
+
+    pipeline = os.getenv("EXTRACTION_PIPELINE", "legacy").strip().lower()
+    if pipeline not in VALID_PIPELINES:
+        logger.error("Invalid EXTRACTION_PIPELINE value: %s (expected legacy, rag, or compare)", pipeline)
+        return 1
+
+    t0 = time.perf_counter()
+    try:
+        field_configs = load_field_config(processing_type)
+    except ConfigurationError as exc:
+        logger.error(str(exc))
+        return 1
+    print(f"[TIMER] Load field config: {time.perf_counter() - t0:.2f}s")
+
+    project_input_dir = INPUT_DIR / project_id
+    if not project_input_dir.exists() or not project_input_dir.is_dir():
+        logger.error("Input folder not found: %s", project_input_dir)
+        return 1
+
+    t0 = time.perf_counter()
+    input_files = find_input_files(project_input_dir)
+    print(f"[TIMER] Find input files: {time.perf_counter() - t0:.2f}s")
+    if not input_files:
+        logger.error("No supported documents found in: %s", project_input_dir)
+        return 1
+
+    print(f"Documents found: {len(input_files)}")
+
+    try:
+        if pipeline == "legacy":
+            output, _, _ = run_legacy_pipeline(project_id, processing_type, reporting_period, field_configs, input_files)
+            output_path = build_output_path(OUTPUT_DIR, project_id, processing_type, reporting_period)
+            write_output(output, output_path)
+            _print_summary(project_id, processing_type, reporting_period, output, output_path)
+
+        elif pipeline == "rag":
+            output, _stats = run_rag_pipeline_sync(project_id, processing_type, reporting_period, field_configs, project_input_dir)
+            output_path = build_output_path(OUTPUT_DIR, project_id, processing_type, reporting_period)
+            write_output(output, output_path)
+            _print_summary(project_id, processing_type, reporting_period, output, output_path)
+
+        else:  # compare
+            legacy_start = time.perf_counter()
+            legacy_output, legacy_calls, _ = run_legacy_pipeline(
+                project_id, processing_type, reporting_period, field_configs, input_files
+            )
+            legacy_runtime = time.perf_counter() - legacy_start
+            legacy_path = _suffixed_path(
+                build_output_path(OUTPUT_DIR, project_id, processing_type, reporting_period), "legacy"
+            )
+            write_output(legacy_output, legacy_path)
+
+            rag_start = time.perf_counter()
+            rag_output, rag_stats = run_rag_pipeline_sync(
+                project_id, processing_type, reporting_period, field_configs, project_input_dir
+            )
+            rag_runtime = time.perf_counter() - rag_start
+            rag_path = _suffixed_path(
+                build_output_path(OUTPUT_DIR, project_id, processing_type, reporting_period), "rag"
+            )
+            write_output(rag_output, rag_path)
+
+            print_comparison_report(legacy_output, legacy_calls, legacy_runtime, rag_output, rag_stats.llm_calls, rag_runtime)
+            print(f"Legacy output: {legacy_path}")
+            print(f"RAG output: {rag_path}")
+
+    except LLMConfigError as exc:
+        logger.error(str(exc))
+        return 1
+    except RuntimeError as exc:
+        logger.error(str(exc))
+        return 1
+
+    print(f"[TIMER] Total run time: {time.perf_counter() - run_start:.2f}s")
     return 0
 
 

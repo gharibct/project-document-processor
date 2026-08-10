@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 from typing import Any, Optional
 
-from openai import OpenAI
+from openai import AsyncOpenAI, OpenAI
 
 from models.extraction_models import ChunkExtractionResult, ExtractedField
 from services.document_types import PageChunk
@@ -48,6 +48,20 @@ def build_client() -> OpenAI:
         raise LLMConfigError("LLM_BASE_URL environment variable is not set.")
 
     return OpenAI(api_key=api_key, base_url=base_url)
+
+
+def build_async_client() -> AsyncOpenAI:
+    """Same as build_client(), but for the RAG pipeline's concurrent extraction calls."""
+
+    api_key = os.getenv("LLM_API_KEY")
+    base_url = os.getenv("LLM_BASE_URL")
+
+    if not api_key:
+        raise LLMConfigError("LLM_API_KEY environment variable is not set.")
+    if not base_url:
+        raise LLMConfigError("LLM_BASE_URL environment variable is not set.")
+
+    return AsyncOpenAI(api_key=api_key, base_url=base_url)
 
 
 def get_model_name() -> str:

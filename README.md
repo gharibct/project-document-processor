@@ -4,9 +4,22 @@ A simple Python program that extracts project information from multiple
 project documents (PDF, Word, Excel, PowerPoint, CSV, plain text, email, and
 scanned images) and stores the consolidated result as a JSON file.
 
-It is intentionally simple: no API, database, queue, Docker, or microservice
-architecture. It is a single CLI script backed by a handful of small,
-readable service modules.
+It is intentionally simple: no persistent database, queue, Docker, or
+microservice architecture. It is a single CLI script backed by a handful of
+small, readable service modules.
+
+Two extraction pipelines are available, selected via `EXTRACTION_PIPELINE`:
+
+- **`legacy`** (default) — one LLM call per document chunk (page/sheet/slide).
+  Simple, but slow and prone to unnecessary cross-document conflicts on
+  larger document sets since every chunk is extracted in isolation.
+- **`rag`** — parses all documents, chunks them structure-aware, embeds them
+  locally, retrieves the best evidence per configured field group across
+  *all* documents, and sends one grouped extraction call per group
+  (typically 5-12 calls instead of one per chunk), letting the LLM
+  reconcile conflicting/historical/current values using cross-document
+  evidence in a single call. See [RAG extraction pipeline](#rag-extraction-pipeline) below.
+- **`compare`** — runs both and prints a comparison report.
 
 ## Folder structure
 
@@ -20,7 +33,8 @@ project_document_extractor/
 │   └── PRJ-001/                     # Put a project's documents here (by project_id)
 ├── output/                          # Generated JSON results are written here
 ├── logs/
-│   └── llm_calls.log                # Every LLM request/response, for review (auto-created)
+│   ├── llm_calls.log                 # Legacy pipeline: every LLM request/response (auto-created)
+│   └── rag_calls.log                 # RAG pipeline: requests/responses + retrieval/perf diagnostics
 ├── services/
 │   ├── document_reader.py           # Finds input files + dispatches by file extension
 │   ├── document_types.py            # Shared chunk/result data structures + chunking
@@ -33,12 +47,27 @@ project_document_extractor/
 │   ├── email_reader.py              # Email (.eml / .msg) reader
 │   ├── image_reader.py              # Standalone scanned image reader (OCR)
 │   ├── ocr_reader.py                # OCR engine (Tesseract) shared by pdf/image readers
-│   ├── field_extractor.py           # LLM prompt building + call + parsing
-│   ├── result_merger.py             # Merge logic (field_key -> selected value)
-│   └── json_writer.py               # Writes the final JSON output file
+│   ├── field_extractor.py           # Legacy: LLM prompt building + call + parsing (per chunk)
+│   ├── result_merger.py             # Legacy: merge logic (field_key -> selected value)
+│   ├── json_writer.py               # Writes the final JSON output file
+│   └── rag/                         # RAG pipeline (see "RAG extraction pipeline" below)
+│       ├── pipeline.py               # Orchestrates the whole RAG run
+│       ├── context.py                # ExtractionContext (temporary per-run state)
+│       ├── chunking/                 # DocumentChunk model, token estimator, token-budget splitter
+│       ├── parsing/                  # Structure-aware xlsx/docx/pdf/txt parsers + legacy-reader fallback
+│       ├── embeddings/               # Local embedding model wrapper (sentence-transformers)
+│       ├── vector_store/             # In-memory FAISS vector store
+│       ├── retrieval/                # Hybrid (semantic+lexical+metadata) retriever + query builder
+│       ├── extraction/               # Extraction groups, prompt building, scalar/collection extractors, LLM client
+│       ├── reconciliation/           # Post-LLM result reconciliation + duplicate detection
+│       ├── validation/               # Placeholder rejection + application-side confidence
+│       └── diagnostics/              # Retrieval debug logging + end-of-run summary
 ├── models/
-│   └── extraction_models.py         # Pydantic models used across the pipeline
+│   └── extraction_models.py         # Pydantic models used across both pipelines
+├── tests/                           # Mocked test suite (no live model/LLM needed) - see "Running tests"
 ├── requirements.txt
+├── requirements-dev.txt             # requirements.txt + pytest/pytest-asyncio
+├── pytest.ini
 ├── .env.example
 └── README.md
 ```
@@ -60,6 +89,15 @@ project_document_extractor/
    ```bash
    pip install -r requirements.txt
    ```
+
+   This includes the RAG pipeline's dependencies (`sentence-transformers`,
+   `faiss-cpu`, `rapidfuzz`, `numpy`). `sentence-transformers` pulls in
+   PyTorch, which is a large download (roughly 1-2GB) - if you only ever
+   plan to use `EXTRACTION_PIPELINE=legacy`, these are never imported at
+   runtime (see [RAG extraction pipeline](#rag-extraction-pipeline)), but
+   they are still installed by this command as written. For running the
+   test suite, use `pip install -r requirements-dev.txt` instead (adds
+   `pytest`/`pytest-asyncio`).
 
 3. Copy `.env.example` to `.env` and fill in your OpenAI-compatible LLM
    credentials:
@@ -163,10 +201,21 @@ The output JSON contains:
 - `fields` — every merged field, keyed by `field_key`, each containing:
   - `selected_value`, `confidence`, `conflict`, `manual_review_required`
   - `selection_reason` — why this value was chosen
-  - `source` — document name, page number, and exact source text
+  - `source` — document name, page number, exact source text, and (RAG
+    pipeline only) a richer `location` string (e.g. `"sheet 'Order' (A5:C5)"`
+    or `"section 'Schedule'"`) when a single page number can't capture it
   - `alternate_values` — every other candidate value found, never deleted
+  - `application_confidence` — (RAG pipeline only) a confidence indicator
+    derived from retrieval strength/source agreement/conflict status,
+    kept separate from the model's own raw `confidence` (`null` for the
+    legacy pipeline)
 
-## How extraction works (brief)
+For collection/grid fields (`multiple: true`), `selected_value` is a list of
+items rather than a single value; under the RAG pipeline each item also
+carries its own `sources`, `possible_duplicate`, and `requires_review` flags
+(see [Grid/collection extraction](#rag-extraction-pipeline) below).
+
+## How extraction works: legacy pipeline (brief)
 
 1. Every supported file under `input/{project_id}/` is read by the reader
    for its file type (`services/document_reader.py` dispatches by
@@ -188,6 +237,127 @@ The output JSON contains:
    5. Remaining ties/uncertainty are flagged with `manual_review_required`
 4. The result is grouped into `sections` and written to
    `output/{project_id}_{processing_type}[_{reporting_period}].json`.
+
+This is one LLM call **per chunk**, so a large document set means a large
+number of calls, each with no visibility into what other documents say.
+
+## RAG extraction pipeline
+
+Set `EXTRACTION_PIPELINE=rag` (or `compare`) in `.env` to use the
+alternative architecture instead of (or alongside) the legacy per-chunk
+pipeline:
+
+```text
+Uploaded documents
+      -> structure-aware parsers (xlsx/docx/pdf/txt; other formats fall
+         back to the existing legacy readers, see below)
+      -> token-budget chunks (services/rag/chunking/)
+      -> local embeddings (sentence-transformers, CPU)
+      -> temporary in-memory FAISS index (services/rag/vector_store/)
+      -> hybrid retrieval per configured field group
+         (semantic + lexical + document-type signals, services/rag/retrieval/)
+      -> one grouped LLM call per field group, reconciling
+         historical/current/conflicting evidence in that single call
+         (services/rag/extraction/)
+      -> post-LLM reconciliation + duplicate detection + validation
+         (services/rag/reconciliation/, services/rag/validation/)
+      -> same FinalOutput JSON shape as the legacy pipeline
+      -> temporary index and caches explicitly released
+```
+
+Fields are grouped by their `section` value from the config file (never
+hard-coded), split into a scalar group and a collection group when a
+section mixes both, so a handful of grouped LLM calls replace one call per
+document chunk. `.doc`, `.ppt`, and `.mpp` are still unsupported (see
+[Known limitations](#known-limitations)); every other currently-supported
+format (`.pptx`, `.csv`, `.eml`/`.msg`, `.xls`, standalone images) is parsed
+via the existing legacy readers and still flows through the RAG pipeline —
+only `.xlsx`/`.docx`/`.pdf`/`.txt` get the richer structure-aware parsers
+(cell coordinates and merged cells for Excel, true paragraph/table order
+and headings for Word, text blocks for PDF, speaker/timestamp grouping for
+meeting transcripts).
+
+### Grid/collection extraction
+
+Array fields (`multiple: true`, e.g. `risks`, `dependencies`) are retrieved
+with multiple query variants and extracted together as a list. The same
+underlying risk mentioned in two documents is merged into one item with
+multiple sources; items that are similar but not confidently identical are
+kept separate and flagged `requires_review` rather than silently merged or
+silently treated as unrelated.
+
+### Configuration
+
+All of the following are read from `.env` (see `.env.example` for the full
+list with defaults): `EXTRACTION_PIPELINE`, chunk sizing
+(`CHUNK_TARGET_TOKENS`/`CHUNK_OVERLAP_TOKENS`/`CHUNK_MAX_TOKENS`, kept under
+512 tokens so text is never silently truncated by the default embedding
+model), the embedding model (`EMBEDDING_MODEL`, defaults to
+`BAAI/bge-small-en-v1.5` — small and CPU-friendly; swap in any other
+Sentence-Transformers-compatible model), hybrid retrieval weights and
+top-k/union-size caps (`RETRIEVAL_*`), and grouped-call concurrency/budget
+(`LLM_MAX_CONCURRENT_REQUESTS`, `LLM_MAX_EVIDENCE_TOKENS`,
+`LLM_MAX_OUTPUT_TOKENS`).
+
+### `compare` mode
+
+`EXTRACTION_PIPELINE=compare` runs both pipelines against the same input,
+writes both output files (`..._legacy.json` and `..._rag.json`), and prints
+a comparison report: call counts, runtimes, fields found by only one side,
+differing values, conflicts, and manual-review counts. It does not declare
+a winner — accuracy differences need a human look, not just a speed
+comparison.
+
+### Performance notes (measured, not estimated)
+
+- The embedding model is loaded lazily and only when `rag`/`compare` mode
+  actually runs — `EXTRACTION_PIPELINE=legacy` never imports
+  `sentence-transformers`/`torch` and pays none of this cost.
+- On this project's development machine, importing `sentence-transformers`
+  plus loading the (locally cached) model took **~30-45 seconds**, separate
+  from actual embedding compute (which was fast: well under a second for a
+  few hundred short chunks once the model was loaded). This import/load
+  cost is paid once per CLI invocation (a fresh Python process each run),
+  not once per document. Your hardware may differ; if this becomes a
+  bottleneck for many small/quick runs, consider batching multiple
+  projects per invocation or keeping a long-running process instead of
+  invoking the CLI fresh each time (not implemented here, to keep this a
+  simple script per the original requirements).
+- The whole point of the RAG pipeline is fewer, grouped LLM calls (typically
+  5-12) instead of one call per document chunk — even with the fixed
+  embedding-model tax above, this should still be substantially faster than
+  the legacy pipeline once you're processing more than a handful of chunks,
+  but always verify with `compare` mode against your own documents and LLM
+  endpoint rather than assuming.
+
+### Diagnostics
+
+`logs/rag_calls.log` (separate from the legacy pipeline's
+`logs/llm_calls.log`) contains, per grouped extraction call: the full
+prompt and response, and a `PERF` line with retrieved-chunk count,
+input/output tokens, latency, and finish reason. It also contains, per
+retrieval, a ranked list of `document | location | score` — filenames and
+scores only, **not** full chunk text, so confidential document content
+isn't written to disk by default. An end-of-run summary (documents/chunks/
+embeddings/index size, retrieval groups, LLM calls and tokens, fields
+extracted/unresolved, conflicts, manual review, total runtime) prints to
+the console — a fixed ~9 lines regardless of how large the run is.
+
+### Running tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite (`tests/`) covers chunking edge cases, the four structure-aware
+parsers, hybrid retrieval ranking (including the exact-match-vs-semantic
+scenario that motivates using lexical scoring at all), scalar/collection
+extraction, duplicate detection, validation, and pipeline lifecycle
+(index released after each run, embedding model loaded once, grouped calls
+instead of one-per-chunk, source traceability, unresolved fields handled
+safely) — all against fake/deterministic embeddings and a fake LLM client,
+so it runs in seconds with no GPU, model download, or live LLM endpoint.
 
 ## LLM request/response logging
 
@@ -248,4 +418,22 @@ tends to be lower than for native-text content.
 - Requires a working OpenAI-compatible LLM endpoint; extraction quality
   depends entirely on the underlying model.
 - No retries/backoff are implemented for transient LLM API failures; a
-  failing chunk is logged and skipped, and processing continues.
+  failing chunk (legacy) or group (RAG) is logged and skipped, and
+  processing continues.
+- RAG pipeline: the ~30-45s embedding model import/load cost (see
+  [Performance notes](#rag-extraction-pipeline)) is paid on every CLI
+  invocation where `rag`/`compare` mode runs, even for a single small
+  document.
+- RAG pipeline: retrieval quality depends on the `aliases`/`retrieval_hints`
+  populated in the field config and on the local embedding model chosen;
+  a poorly-described field or an unusual document layout can still miss
+  evidence that the legacy pipeline's brute-force per-chunk scan would
+  have found. `compare` mode is the way to catch this on your own data.
+- RAG pipeline: only `.xlsx`/`.docx`/`.pdf`/`.txt` get dedicated
+  structure-aware parsing; other supported formats (`.pptx`, `.csv`,
+  `.eml`/`.msg`, `.xls`, images) fall back to the same flattened-text
+  reading the legacy pipeline uses for those formats.
+- RAG pipeline: the in-memory FAISS index and embeddings exist only for the
+  duration of one CLI run and are not persisted or cached between runs;
+  re-running against the same documents re-embeds and re-indexes everything
+  from scratch.
