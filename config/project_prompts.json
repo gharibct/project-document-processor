@@ -1,0 +1,640 @@
+{
+  "fields": [
+    {
+      "field_key": "project_name",
+      "section": "project_profile",
+      "instruction": "Extract the official project name.",
+      "rag_query": "official project name project title engagement name",
+      "allow_inference": false
+    },
+    {
+      "field_key": "engagement_type",
+      "section": "project_profile",
+      "instruction": "Extract the engagement type of the project.",
+      "rag_query": "project engagement type engagement model",
+      "allow_inference": true
+    },
+    {
+      "field_key": "contract_type",
+      "section": "project_profile",
+      "instruction": "Extract the contract type applicable to the project.",
+      "rag_query": "project contract type commercial contract model",
+      "allow_inference": false
+    },
+    {
+      "field_key": "project_owned",
+      "section": "project_profile",
+      "instruction": "Determine whether the project is internally owned where this can be established from the supplied evidence.",
+      "rag_query": "project ownership owned project internal external ownership",
+      "allow_inference": true
+    },
+    {
+      "field_key": "project_revenue",
+      "section": "project_profile",
+      "instruction": "Extract the project revenue or contractual project value. Return only the numeric value without currency symbols where possible.",
+      "rag_query": "project revenue contract value project value commercial value",
+      "allow_inference": false
+    },
+    {
+      "field_key": "project_currency",
+      "section": "project_profile",
+      "instruction": "Extract the currency applicable to the project revenue or contract value.",
+      "rag_query": "project currency contract currency revenue currency project value",
+      "allow_inference": true
+    },
+    {
+      "field_key": "billing_type",
+      "section": "project_profile",
+      "instruction": "Extract the project's billing type or billing model.",
+      "rag_query": "billing type billing model invoicing model commercial billing",
+      "allow_inference": true
+    },
+    {
+      "field_key": "project_type_id",
+      "section": "project_profile",
+      "instruction": "Extract the project type as a human-readable value. Do not generate or guess a UUID. Reference-data resolution will be performed by the application.",
+      "rag_query": "project type project classification project category",
+      "allow_inference": true
+    },
+    {
+      "field_key": "organization_id",
+      "section": "project_profile",
+      "instruction": "Extract the organization or business unit associated with the project as a human-readable name. Do not generate a UUID.",
+      "rag_query": "project organization business unit delivery organization organization name",
+      "allow_inference": false
+    },
+    {
+      "field_key": "geo_id",
+      "section": "project_profile",
+      "instruction": "Extract the geography, region or geo associated with the project as a human-readable value. Do not generate a UUID.",
+      "rag_query": "project geography geo region country delivery geography",
+      "allow_inference": true
+    },
+    {
+      "field_key": "account_id",
+      "section": "project_profile",
+      "instruction": "Extract the customer account associated with the project as a human-readable account or customer name. Do not generate a UUID.",
+      "rag_query": "customer account account name client customer project account",
+      "allow_inference": true
+    },
+    {
+      "field_key": "project_manager_id",
+      "section": "project_profile",
+      "instruction": "Extract the project manager's name. Do not generate a UUID. The application will resolve the extracted name against reference data.",
+      "rag_query": "project manager PM project lead delivery manager",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "customer_overview",
+      "section": "scope_schedule",
+      "instruction": "Extract or summarize the relevant customer overview, including the customer's business context where available.",
+      "rag_query": "customer overview customer background client business context organization overview",
+      "allow_inference": true
+    },
+    {
+      "field_key": "project_scope_description",
+      "section": "scope_schedule",
+      "instruction": "Extract the complete project scope description, including major in-scope activities and deliverables where available.",
+      "rag_query": "project scope scope of work in scope deliverables services activities",
+      "allow_inference": false
+    },
+    {
+      "field_key": "planned_start_date",
+      "section": "scope_schedule",
+      "instruction": "Extract the planned project start date. Return in YYYY-MM-DD format where the date can be established.",
+      "rag_query": "planned project start date commencement start schedule",
+      "allow_inference": false
+    },
+    {
+      "field_key": "planned_end_date",
+      "section": "scope_schedule",
+      "instruction": "Extract the planned project completion or end date. Return in YYYY-MM-DD format where the date can be established.",
+      "rag_query": "planned project end date completion date finish date schedule",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "core_delivery_rating",
+      "section": "self_assessment",
+      "instruction": "Determine the Core Delivery health rating. Return only one of: Green, Amber, Potential Red, Red.",
+      "rag_query": "core delivery health delivery performance schedule quality execution status concerns",
+      "allow_inference": true
+    },
+    {
+      "field_key": "core_delivery_description",
+      "section": "self_assessment",
+      "instruction": "Provide a concise evidence-based description supporting the Core Delivery health assessment.",
+      "rag_query": "core delivery performance schedule quality execution status concerns",
+      "allow_inference": true
+    },
+    {
+      "field_key": "people_rating",
+      "section": "self_assessment",
+      "instruction": "Determine the People health rating. Return only one of: Green, Amber, Potential Red, Red.",
+      "rag_query": "people staffing resources attrition skills capacity team health concerns",
+      "allow_inference": true
+    },
+    {
+      "field_key": "people_description",
+      "section": "self_assessment",
+      "instruction": "Provide a concise evidence-based description supporting the People health assessment.",
+      "rag_query": "people staffing resources attrition skills capacity team health concerns",
+      "allow_inference": true
+    },
+    {
+      "field_key": "operational_rating",
+      "section": "self_assessment",
+      "instruction": "Determine the Operational health rating. Return only one of: Green, Amber, Potential Red, Red.",
+      "rag_query": "operational health service delivery incidents operations dependencies issues",
+      "allow_inference": true
+    },
+    {
+      "field_key": "operational_description",
+      "section": "self_assessment",
+      "instruction": "Provide a concise evidence-based description supporting the Operational health assessment.",
+      "rag_query": "operational health service delivery incidents operations dependencies issues",
+      "allow_inference": true
+    },
+    {
+      "field_key": "customer_rating",
+      "section": "self_assessment",
+      "instruction": "Determine the Customer health rating. Return only one of: Green, Amber, Potential Red, Red.",
+      "rag_query": "customer satisfaction feedback escalation acceptance concerns stakeholder health",
+      "allow_inference": true
+    },
+    {
+      "field_key": "customer_description",
+      "section": "self_assessment",
+      "instruction": "Provide a concise evidence-based description supporting the Customer health assessment.",
+      "rag_query": "customer satisfaction feedback escalation acceptance concerns stakeholder health",
+      "allow_inference": true
+    },
+    {
+      "field_key": "financial_rating",
+      "section": "self_assessment",
+      "instruction": "Determine the Financial health rating. Return only one of: Green, Amber, Potential Red, Red.",
+      "rag_query": "financial health budget revenue margin cost billing financial variance",
+      "allow_inference": true
+    },
+    {
+      "field_key": "financial_description",
+      "section": "self_assessment",
+      "instruction": "Provide a concise evidence-based description supporting the Financial health assessment.",
+      "rag_query": "financial health budget revenue margin cost billing financial variance",
+      "allow_inference": true
+    },
+    {
+      "field_key": "compliance_rating",
+      "section": "self_assessment",
+      "instruction": "Determine the Compliance health rating. Return only one of: Green, Amber, Potential Red, Red.",
+      "rag_query": "compliance contractual governance audit regulatory security obligations deviations",
+      "allow_inference": true
+    },
+    {
+      "field_key": "compliance_description",
+      "section": "self_assessment",
+      "instruction": "Provide a concise evidence-based description supporting the Compliance health assessment.",
+      "rag_query": "compliance contractual governance audit regulatory security obligations deviations",
+      "allow_inference": true
+    },
+
+    {
+      "field_key": "key_accomplishments",
+      "section": "project_status",
+      "instruction": "Extract the key accomplishments achieved during the reporting period. Return them as a concise bullet-joined string.",
+      "rag_query": "key accomplishments achievements completed activities delivered milestones reporting period",
+      "allow_inference": false
+    },
+    {
+      "field_key": "upcoming_key_releases",
+      "section": "project_status",
+      "instruction": "Extract upcoming key releases, deliverables or major planned activities. Return them as a concise bullet-joined string.",
+      "rag_query": "upcoming releases upcoming deliverables next milestones planned activities next period",
+      "allow_inference": false
+    },
+    {
+      "field_key": "leadership_support_required",
+      "section": "project_status",
+      "instruction": "Extract the specific leadership or management support required by the project. Return a concise bullet-joined string. If no support requirement is stated or reasonably evidenced, return null.",
+      "rag_query": "leadership support required management support escalation decision assistance executive intervention",
+      "allow_inference": true
+    },
+
+    {
+      "field_key": "overall_planned_size",
+      "section": "measurement_development",
+      "instruction": "Extract the overall planned development size using the measurement unit stated in the source.",
+      "rag_query": "overall planned development size planned size scope size development measurement",
+      "allow_inference": false
+    },
+    {
+      "field_key": "actual_pct_completion",
+      "section": "measurement_development",
+      "instruction": "Extract the actual percentage completion. Return the percentage as a numeric value.",
+      "rag_query": "actual percent completion actual percentage complete project progress development completion",
+      "allow_inference": true
+    },
+    {
+      "field_key": "uat_defects_external",
+      "section": "measurement_development",
+      "instruction": "Extract the number of external defects identified during UAT.",
+      "rag_query": "UAT external defects customer defects acceptance testing defect count",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "incidents_p1_count",
+      "section": "measurement_support",
+      "instruction": "Extract the number of Priority 1 or P1 incidents for the applicable reporting period.",
+      "rag_query": "P1 incidents priority one incident count critical incidents",
+      "allow_inference": false
+    },
+    {
+      "field_key": "tickets_reopened_count",
+      "section": "measurement_support",
+      "instruction": "Extract the number of support tickets that were reopened during the applicable reporting period.",
+      "rag_query": "reopened ticket count tickets reopened support service requests reopened",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "requests_count",
+      "section": "measurement_staffing",
+      "instruction": "Extract the number of staffing or resource requests.",
+      "rag_query": "staffing requests resource requests hiring requests demand count",
+      "allow_inference": false
+    },
+    {
+      "field_key": "associates_joined_count",
+      "section": "measurement_staffing",
+      "instruction": "Extract the number of associates who joined during the applicable reporting period.",
+      "rag_query": "associates joined resources onboarded staffing joined count",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "total_test_cases_designed",
+      "section": "measurement_testing",
+      "instruction": "Extract the total number of test cases designed.",
+      "rag_query": "total test cases designed test case design count testing metrics",
+      "allow_inference": false
+    },
+    {
+      "field_key": "passed_test_cases",
+      "section": "measurement_testing",
+      "instruction": "Extract the number of test cases that passed.",
+      "rag_query": "passed test cases test execution passed count testing results",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "total_uptime_hours",
+      "section": "measurement_cloud_maintenance",
+      "instruction": "Extract the total uptime hours for the applicable measurement period.",
+      "rag_query": "total uptime hours application availability uptime cloud maintenance",
+      "allow_inference": false
+    },
+    {
+      "field_key": "application_downtime_hours",
+      "section": "measurement_cloud_maintenance",
+      "instruction": "Extract the total application downtime hours for the applicable measurement period.",
+      "rag_query": "application downtime hours outage duration availability cloud maintenance",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "planned_application_migration_count",
+      "section": "measurement_cloud_migration",
+      "instruction": "Extract the planned number of applications to be migrated.",
+      "rag_query": "planned application migration count applications planned for migration cloud migration",
+      "allow_inference": false
+    },
+    {
+      "field_key": "applications_migrated_count",
+      "section": "measurement_cloud_migration",
+      "instruction": "Extract the number of applications actually migrated.",
+      "rag_query": "applications migrated actual migration count completed cloud migrations",
+      "allow_inference": false
+    },
+
+    {
+      "field_key": "de_assessed_project_health",
+      "section": "de_assessment_profile",
+      "instruction": "Extract the Delivery Excellence assessed project health rating exactly as stated. If it is not explicitly stated, do not infer it.",
+      "rag_query": "DE assessed project health delivery excellence assessment project health rating",
+      "allow_inference": false
+    },
+    {
+      "field_key": "pci_score",
+      "section": "de_assessment_profile",
+      "instruction": "Extract the PCI score recorded as part of the Delivery Excellence assessment.",
+      "rag_query": "PCI score project assessment delivery excellence PCI",
+      "allow_inference": false
+    }
+  ],
+
+  "grids": [
+    {
+      "grid_key": "risks",
+      "section": "risks",
+      "instruction": "Extract every distinct project risk from the supplied evidence. Create one row for each risk. Keep all attributes belonging to the same risk together. Do not merge unrelated risks.",
+      "rag_query": "project risks risk register risk title category trigger impact response mitigation owner status",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "risk_title",
+          "instruction": "Extract a concise title identifying the risk."
+        },
+        {
+          "field_key": "risk_category",
+          "instruction": "Extract the stated risk category."
+        },
+        {
+          "field_key": "risk_trigger",
+          "instruction": "Extract the event, condition or trigger that would cause the risk to materialize."
+        },
+        {
+          "field_key": "impact",
+          "instruction": "Extract the stated impact if the risk occurs."
+        },
+        {
+          "field_key": "response_strategy",
+          "instruction": "Extract the risk response, mitigation or treatment strategy."
+        },
+        {
+          "field_key": "risk_owner",
+          "instruction": "Extract the risk owner's name or role."
+        },
+        {
+          "field_key": "risk_status",
+          "instruction": "Extract the current risk status."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "issues",
+      "section": "issues",
+      "instruction": "Extract every distinct project issue from the supplied evidence. Create one row for each issue and preserve the relationship between all attributes of that issue.",
+      "rag_query": "project issues issue register issue title category priority root cause business impact owner status",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "issue_title",
+          "instruction": "Extract a concise title identifying the issue."
+        },
+        {
+          "field_key": "issue_category",
+          "instruction": "Extract the stated issue category."
+        },
+        {
+          "field_key": "priority",
+          "instruction": "Extract the stated issue priority."
+        },
+        {
+          "field_key": "root_cause",
+          "instruction": "Extract the identified root cause."
+        },
+        {
+          "field_key": "business_impact",
+          "instruction": "Extract the business or project impact of the issue."
+        },
+        {
+          "field_key": "issue_owner",
+          "instruction": "Extract the issue owner's name or role."
+        },
+        {
+          "field_key": "issue_status",
+          "instruction": "Extract the current issue status."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "dependencies",
+      "section": "dependencies",
+      "instruction": "Extract every distinct project dependency. Create one row for each dependency and keep its related attributes together.",
+      "rag_query": "project dependencies dependency register depends on criticality probability delay impact owner",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "dependency_title",
+          "instruction": "Extract a concise title identifying the dependency."
+        },
+        {
+          "field_key": "dependency_type",
+          "instruction": "Extract the dependency type."
+        },
+        {
+          "field_key": "depends_on",
+          "instruction": "Extract the system, team, project, supplier, decision or activity that this project depends on."
+        },
+        {
+          "field_key": "criticality",
+          "instruction": "Extract the stated criticality."
+        },
+        {
+          "field_key": "probability_of_delay",
+          "instruction": "Extract the stated probability or likelihood of delay."
+        },
+        {
+          "field_key": "impact_if_delayed",
+          "instruction": "Extract the impact if the dependency is delayed or unavailable."
+        },
+        {
+          "field_key": "owner",
+          "instruction": "Extract the dependency owner's name or role."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "assumptions",
+      "section": "assumptions",
+      "instruction": "Extract every distinct project assumption. Create one row for each assumption and retain all attributes relating to that assumption.",
+      "rag_query": "project assumptions assumption register probability failure impact invalid owner",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "title",
+          "instruction": "Extract a concise title identifying the assumption."
+        },
+        {
+          "field_key": "category",
+          "instruction": "Extract the stated assumption category."
+        },
+        {
+          "field_key": "detailed_description",
+          "instruction": "Extract the complete description of the assumption."
+        },
+        {
+          "field_key": "probability_of_failure",
+          "instruction": "Extract the stated probability that the assumption may prove false."
+        },
+        {
+          "field_key": "impact_rating",
+          "instruction": "Extract the stated impact rating."
+        },
+        {
+          "field_key": "impact_if_invalid",
+          "instruction": "Extract the impact if the assumption becomes invalid."
+        },
+        {
+          "field_key": "assumption_owner",
+          "instruction": "Extract the assumption owner's name or role."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "opportunities",
+      "section": "opportunities",
+      "instruction": "Extract every distinct project opportunity. Create one row for each opportunity and keep all related attributes together.",
+      "rag_query": "project opportunities opportunity register benefits improvement value exploitation owner",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "opportunity_title",
+          "instruction": "Extract a concise title identifying the opportunity."
+        },
+        {
+          "field_key": "category",
+          "instruction": "Extract the opportunity category."
+        },
+        {
+          "field_key": "opportunity_description",
+          "instruction": "Extract the complete opportunity description."
+        },
+        {
+          "field_key": "impact",
+          "instruction": "Extract the expected positive impact of the opportunity."
+        },
+        {
+          "field_key": "benefit_type",
+          "instruction": "Extract the type of expected benefit."
+        },
+        {
+          "field_key": "exploitation_strategy",
+          "instruction": "Extract the strategy or actions proposed to realize the opportunity."
+        },
+        {
+          "field_key": "opportunity_owner",
+          "instruction": "Extract the opportunity owner's name or role."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "commitments",
+      "section": "commitments",
+      "instruction": "Extract every distinct contractual, service, reporting or commercial commitment applicable to the project. Create one row for each commitment.",
+      "rag_query": "project commitments contractual commitments SLA reporting obligations frequency format penalty owner",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "commitment_name",
+          "instruction": "Extract the commitment or obligation name."
+        },
+        {
+          "field_key": "frequency",
+          "instruction": "Extract the required frequency."
+        },
+        {
+          "field_key": "format",
+          "instruction": "Extract the required submission, report, document or delivery format."
+        },
+        {
+          "field_key": "penalty_applicable",
+          "instruction": "Determine from explicit contractual evidence whether a penalty applies to this commitment."
+        },
+        {
+          "field_key": "penalty_value",
+          "instruction": "Extract the stated penalty value, percentage or amount."
+        },
+        {
+          "field_key": "commitment_owner",
+          "instruction": "Extract the owner responsible for meeting the commitment."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "milestones",
+      "section": "milestones",
+      "instruction": "Extract payment-related project milestones only. Create one row for each distinct payment milestone. Do not include ordinary schedule milestones unless they are associated with a payment.",
+      "rag_query": "payment milestones milestone payment expected payment date payment value commercial milestone owner",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "milestone_name",
+          "instruction": "Extract the payment milestone name."
+        },
+        {
+          "field_key": "expected_date_of_payment",
+          "instruction": "Extract the expected payment date. Return YYYY-MM-DD where possible."
+        },
+        {
+          "field_key": "expected_payment_value",
+          "instruction": "Extract the expected payment amount or value."
+        },
+        {
+          "field_key": "milestone_owner",
+          "instruction": "Extract the owner responsible for the milestone."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "de_assessment_alerts",
+      "section": "de_assessment_alerts",
+      "instruction": "Extract every distinct Delivery Excellence assessment alert. Create one row for each alert.",
+      "rag_query": "DE assessment alerts project alerts concerns recommendation delivery excellence",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "alert_category",
+          "instruction": "Extract the alert category."
+        },
+        {
+          "field_key": "brief_description",
+          "instruction": "Extract or produce a concise description of the alert based strictly on the stated evidence."
+        },
+        {
+          "field_key": "detailed_description",
+          "instruction": "Extract the detailed description of the alert."
+        },
+        {
+          "field_key": "recommendation",
+          "instruction": "Extract the recommendation associated with the alert."
+        }
+      ]
+    },
+
+    {
+      "grid_key": "de_assessment_findings",
+      "section": "de_assessment_findings",
+      "instruction": "Extract every distinct Delivery Excellence assessment finding. Create one row for each finding.",
+      "rag_query": "DE assessment findings classification action taken owner remarks delivery excellence audit findings",
+      "allow_inference": false,
+      "fields": [
+        {
+          "field_key": "classification",
+          "instruction": "Extract the finding classification."
+        },
+        {
+          "field_key": "action_taken",
+          "instruction": "Extract the action taken or recorded response."
+        },
+        {
+          "field_key": "findings_owner",
+          "instruction": "Extract the finding owner's name or role."
+        },
+        {
+          "field_key": "remarks",
+          "instruction": "Extract any remarks associated with the finding."
+        }
+      ]
+    }
+  ]
+}
