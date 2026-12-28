@@ -339,7 +339,7 @@
       "grid_key": "risks",
       "section": "risks",
       "instruction": "Extract every distinct project risk from the supplied evidence. Create one row for each risk. Keep all attributes belonging to the same risk together. Do not merge unrelated risks.",
-      "rag_query": "project risks risk register risk title category trigger impact response mitigation owner status",
+      "rag_query": "project risks risk register risk title category type probability impact response trigger description",
       "allow_inference": false,
       "fields": [
         {
@@ -351,8 +351,12 @@
           "instruction": "Extract the stated risk category."
         },
         {
-          "field_key": "risk_trigger",
-          "instruction": "Extract the event, condition or trigger that would cause the risk to materialize."
+          "field_key": "risk_type",
+          "instruction": "Extract the stated risk type (e.g. Internal or External)."
+        },
+        {
+          "field_key": "probability",
+          "instruction": "Extract the stated probability or likelihood of the risk occurring."
         },
         {
           "field_key": "impact",
@@ -363,12 +367,12 @@
           "instruction": "Extract the risk response, mitigation or treatment strategy."
         },
         {
-          "field_key": "risk_owner",
-          "instruction": "Extract the risk owner's name or role."
+          "field_key": "risk_description",
+          "instruction": "Extract the complete description of the risk."
         },
         {
-          "field_key": "risk_status",
-          "instruction": "Extract the current risk status."
+          "field_key": "trigger_event",
+          "instruction": "Extract the event, condition or trigger that would cause the risk to materialize."
         }
       ]
     },
@@ -377,7 +381,7 @@
       "grid_key": "issues",
       "section": "issues",
       "instruction": "Extract every distinct project issue from the supplied evidence. Create one row for each issue and preserve the relationship between all attributes of that issue.",
-      "rag_query": "project issues issue register issue title category priority root cause business impact owner status",
+      "rag_query": "project issues issue register issue title category priority severity root cause business impact description",
       "allow_inference": false,
       "fields": [
         {
@@ -393,6 +397,10 @@
           "instruction": "Extract the stated issue priority."
         },
         {
+          "field_key": "severity",
+          "instruction": "Extract the stated issue severity."
+        },
+        {
           "field_key": "root_cause",
           "instruction": "Extract the identified root cause."
         },
@@ -401,12 +409,8 @@
           "instruction": "Extract the business or project impact of the issue."
         },
         {
-          "field_key": "issue_owner",
-          "instruction": "Extract the issue owner's name or role."
-        },
-        {
-          "field_key": "issue_status",
-          "instruction": "Extract the current issue status."
+          "field_key": "issue_description",
+          "instruction": "Extract the complete description of the issue."
         }
       ]
     },
@@ -415,7 +419,7 @@
       "grid_key": "dependencies",
       "section": "dependencies",
       "instruction": "Extract every distinct project dependency. Create one row for each dependency and keep its related attributes together.",
-      "rag_query": "project dependencies dependency register depends on criticality probability delay impact owner",
+      "rag_query": "project dependencies dependency register category depends on criticality probability delay impact",
       "allow_inference": false,
       "fields": [
         {
@@ -425,6 +429,10 @@
         {
           "field_key": "dependency_type",
           "instruction": "Extract the dependency type."
+        },
+        {
+          "field_key": "category",
+          "instruction": "Extract the stated dependency category."
         },
         {
           "field_key": "depends_on",
@@ -441,10 +449,6 @@
         {
           "field_key": "impact_if_delayed",
           "instruction": "Extract the impact if the dependency is delayed or unavailable."
-        },
-        {
-          "field_key": "owner",
-          "instruction": "Extract the dependency owner's name or role."
         }
       ]
     },
@@ -479,10 +483,6 @@
         {
           "field_key": "impact_if_invalid",
           "instruction": "Extract the impact if the assumption becomes invalid."
-        },
-        {
-          "field_key": "assumption_owner",
-          "instruction": "Extract the assumption owner's name or role."
         }
       ]
     },
@@ -491,7 +491,7 @@
       "grid_key": "opportunities",
       "section": "opportunities",
       "instruction": "Extract every distinct project opportunity. Create one row for each opportunity and keep all related attributes together.",
-      "rag_query": "project opportunities opportunity register benefits improvement value exploitation owner",
+      "rag_query": "project opportunities opportunity register benefits improvement value exploitation action plan",
       "allow_inference": false,
       "fields": [
         {
@@ -511,16 +511,20 @@
           "instruction": "Extract the expected positive impact of the opportunity."
         },
         {
+          "field_key": "expected_benefit",
+          "instruction": "Extract the expected benefit category (e.g. Revenue, Cost Saving)."
+        },
+        {
           "field_key": "benefit_type",
-          "instruction": "Extract the type of expected benefit."
+          "instruction": "Extract the type of expected benefit in more specific terms where available."
         },
         {
           "field_key": "exploitation_strategy",
           "instruction": "Extract the strategy or actions proposed to realize the opportunity."
         },
         {
-          "field_key": "opportunity_owner",
-          "instruction": "Extract the opportunity owner's name or role."
+          "field_key": "action_plan",
+          "instruction": "Extract the concrete action plan proposed to pursue the opportunity."
         }
       ]
     },
@@ -529,7 +533,7 @@
       "grid_key": "commitments",
       "section": "commitments",
       "instruction": "Extract every distinct contractual, service, reporting or commercial commitment applicable to the project. Create one row for each commitment.",
-      "rag_query": "project commitments contractual commitments SLA reporting obligations frequency format penalty owner",
+      "rag_query": "project commitments contractual commitments SLA reporting obligations frequency formula target penalty",
       "allow_inference": false,
       "fields": [
         {
@@ -541,8 +545,12 @@
           "instruction": "Extract the required frequency."
         },
         {
-          "field_key": "format",
-          "instruction": "Extract the required submission, report, document or delivery format."
+          "field_key": "formula",
+          "instruction": "Extract the calculation formula or measurement method used for this commitment, if stated."
+        },
+        {
+          "field_key": "target",
+          "instruction": "Extract the target value or threshold that must be met."
         },
         {
           "field_key": "penalty_applicable",
@@ -551,10 +559,6 @@
         {
           "field_key": "penalty_value",
           "instruction": "Extract the stated penalty value, percentage or amount."
-        },
-        {
-          "field_key": "commitment_owner",
-          "instruction": "Extract the owner responsible for meeting the commitment."
         }
       ]
     },
@@ -563,7 +567,7 @@
       "grid_key": "milestones",
       "section": "milestones",
       "instruction": "Extract payment-related project milestones only. Create one row for each distinct payment milestone. Do not include ordinary schedule milestones unless they are associated with a payment.",
-      "rag_query": "payment milestones milestone payment expected payment date payment value commercial milestone owner",
+      "rag_query": "payment milestones milestone payment expected payment date payment value description commercial milestone",
       "allow_inference": false,
       "fields": [
         {
@@ -579,8 +583,8 @@
           "instruction": "Extract the expected payment amount or value."
         },
         {
-          "field_key": "milestone_owner",
-          "instruction": "Extract the owner responsible for the milestone."
+          "field_key": "milestone_description",
+          "instruction": "Extract the description of what this payment milestone covers."
         }
       ]
     },
@@ -589,7 +593,7 @@
       "grid_key": "de_assessment_alerts",
       "section": "de_assessment_alerts",
       "instruction": "Extract every distinct Delivery Excellence assessment alert. Create one row for each alert.",
-      "rag_query": "DE assessment alerts project alerts concerns recommendation delivery excellence",
+      "rag_query": "DE assessment alerts project alerts concerns raised date delivery excellence",
       "allow_inference": false,
       "fields": [
         {
@@ -605,8 +609,8 @@
           "instruction": "Extract the detailed description of the alert."
         },
         {
-          "field_key": "recommendation",
-          "instruction": "Extract the recommendation associated with the alert."
+          "field_key": "raised_on",
+          "instruction": "Extract the date the alert was raised. Return YYYY-MM-DD where possible."
         }
       ]
     },
@@ -615,7 +619,7 @@
       "grid_key": "de_assessment_findings",
       "section": "de_assessment_findings",
       "instruction": "Extract every distinct Delivery Excellence assessment finding. Create one row for each finding.",
-      "rag_query": "DE assessment findings classification action taken owner remarks delivery excellence audit findings",
+      "rag_query": "DE assessment findings classification action taken status date remarks delivery excellence audit findings",
       "allow_inference": false,
       "fields": [
         {
@@ -627,8 +631,12 @@
           "instruction": "Extract the action taken or recorded response."
         },
         {
-          "field_key": "findings_owner",
-          "instruction": "Extract the finding owner's name or role."
+          "field_key": "finding_date",
+          "instruction": "Extract the date of the finding. Return YYYY-MM-DD where possible."
+        },
+        {
+          "field_key": "status",
+          "instruction": "Extract the current status of the finding."
         },
         {
           "field_key": "remarks",

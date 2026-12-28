@@ -36,6 +36,8 @@ from models.extraction_models import (
     Summary,
     UnprocessedDocument,
 )
+from models.governance_models import ConfigurationError as PromptConfigError
+from models.governance_models import load_prompt_config
 from services.document_reader import find_input_files, read_document
 from services.field_extractor import (
     LLMConfigError,
@@ -45,8 +47,10 @@ from services.field_extractor import (
     extract_fields_from_chunk,
     get_model_name,
 )
+from services.governance_publisher import GovernancePublishError, publish_governance_suggestions
 from services.json_writer import build_output_path, write_output
 from services.rag.diagnostics.performance_logger import RunStats
+from services.rag.governance_pipeline import run_governance_pipeline_sync
 from services.rag.pipeline import run_rag_pipeline
 from services.result_merger import build_sections, merge_all_fields
 
@@ -271,6 +275,41 @@ def run_rag_pipeline_sync(
     )
 
 
+def run_governance_publish(
+    project_id: str,
+    processing_type: str,
+    reporting_period: Optional[str],
+    project_input_dir: Path,
+) -> None:
+    """Extract AI suggestions per config/project_prompts.json and publish them
+    to the ProjectGovernance ai_field_suggestions/ai_row_suggestions tables -
+    additional to, and independent of, the FinalOutput JSON file written
+    above. Logs and returns (does not raise) on any failure, so a governance
+    publish problem never erases a successfully written local JSON file."""
+
+    prompt_config_path = CONFIG_DIR / "project_prompts.json"
+    try:
+        prompt_config = load_prompt_config(prompt_config_path)
+    except PromptConfigError as exc:
+        logger.error(str(exc))
+        return
+
+    async_client = build_async_client()
+    model = get_model_name()
+
+    t0 = time.perf_counter()
+    result = run_governance_pipeline_sync(prompt_config, project_input_dir, reporting_period, async_client, model)
+    print(f"[TIMER] Governance extraction: {time.perf_counter() - t0:.2f}s")
+
+    try:
+        summary = publish_governance_suggestions(result, project_id, processing_type, reporting_period)
+    except GovernancePublishError as exc:
+        logger.error("Governance publish failed: %s", exc)
+        return
+
+    summary.print_summary()
+
+
 def _suffixed_path(path: Path, suffix: str) -> Path:
     return path.with_name(f"{path.stem}_{suffix}{path.suffix}")
 
@@ -407,6 +446,9 @@ def main() -> int:
             print_comparison_report(legacy_output, legacy_calls, legacy_runtime, rag_output, rag_stats.llm_calls, rag_runtime)
             print(f"Legacy output: {legacy_path}")
             print(f"RAG output: {rag_path}")
+
+        if os.getenv("GOVERNANCE_PUBLISH", "false").strip().lower() == "true":
+            run_governance_publish(project_id, processing_type, reporting_period, project_input_dir)
 
     except LLMConfigError as exc:
         logger.error(str(exc))
